@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Primordia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    { "imports": { "three": "./lib/three.module.min.js" } }
+  </script>
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <div id="vignette"></div>
+
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-left">
+      <div id="form-name">Lagarto</div>
+      <div class="bar hp"><div id="hp-fill"></div><span id="hp-text"></span></div>
+      <div class="bar dna"><div id="dna-fill"></div><span id="dna-text"></span></div>
+      <div id="branches"></div>
+    </div>
+    <div class="hud-right">
+      <div id="room-name">Sala 1</div>
+      <div id="room-sub"></div>
+    </div>
+    <div class="hud-bottom">
+      <div id="dash-ind" title="Dash"><span>DASH</span></div>
+      <div id="mut-list"></div>
+    </div>
+  </div>
+
+  <div id="banner"></div>
+  <div id="dmg-layer"></div>
+
+  <!-- Pantalla de inicio -->
+  <div id="start" class="overlay">
+    <div class="panel">
+      <h1>PRIMORDIA</h1>
+      <p class="tag">Evoluciona o extínguete</p>
+      <p class="intro">Naces como un pequeño lagarto. Caza, absorbe <b class="dna-word">ADN</b> y elige tu línea:
+        <span style="color:#5fd3ff">alas</span>, <span style="color:#ff4f6d">garras</span> o
+        <span style="color:#ffb238">fuerza</span>. Tu cuerpo cambia con cada decisión.</p>
+      <div class="controls">
+        <div><kbd>W A S D</kbd> moverse</div>
+        <div><kbd>Clic</kbd> / <kbd>J</kbd> morder (mantén para atacar seguido)</div>
+        <div><kbd>Espacio</kbd> / <kbd>Clic der.</kbd> dash</div>
+        <div><kbd>Esc</kbd> pausa</div>
+      </div>
+      <button id="btn-start" class="btn">Comenzar</button>
+    </div>
+  </div>
+
+  <!-- Cartas de evolución -->
+  <div id="cards" class="overlay hidden">
+    <div class="cards-wrap">
+      <h2>Evolución</h2>
+      <p id="cards-sub" class="sub"></p>
+      <div id="card-row"></div>
+      <p class="hint">Elige tu camino · teclas 1, 2, 3</p>
+    </div>
+  </div>
+
+  <!-- Pausa -->
+  <div id="pause" class="overlay hidden">
+    <div class="panel">
+      <h2>Pausa</h2>
+      <button id="btn-resume" class="btn">Continuar</button>
+    </div>
+  </div>
+
+  <!-- Muerte -->
+  <div id="dead" class="overlay hidden">
+    <div class="panel">
+      <h2 class="dead-title">Te extinguiste</h2>
+      <div id="dead-stats"></div>
+      <button id="btn-retry" class="btn">Evolucionar de nuevo</button>
+    </div>
+  </div>
+
+  <div id="fade"></div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
