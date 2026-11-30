@@ -1,5 +1,5 @@
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; overflow: hidden; background: #0d0820; color: #fff; font-family: 'Nunito', system-ui, sans-serif; user-select: none; }
+html, body { touch-action: none; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; margin: 0; height: 100%; overflow: hidden; background: #0d0820; color: #fff; font-family: 'Nunito', system-ui, sans-serif; user-select: none; }
 canvas#game { display: block; width: 100vw; height: 100vh; cursor: crosshair; }
 .hidden { display: none !important; }
 
@@ -89,4 +89,66 @@ kbd { display: inline-block; padding: 2px 8px; border-radius: 6px; background: #
   .hud-left { width: 200px; left: 12px; top: 12px; }
   #form-name { font-size: 20px; }
   .card { width: 100%; min-height: 0; }
+}
+
+/* ── Controles táctiles ── */
+#touch-ui, .touch-only { display: none; }
+body.touch #touch-ui { display: block; }
+body.touch .touch-only { display: grid; }
+body.touch .desk-only, body.touch .hint, body.touch .c-key { display: none; }
+#stick-zone { position: absolute; left: 0; top: 25%; bottom: 0; width: 50%; pointer-events: auto; touch-action: none; }
+#stick-base { position: absolute; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%;
+  border: 3px solid rgba(255,255,255,.35); background: rgba(20,10,40,.35); opacity: 0; transition: opacity .15s; pointer-events: none;
+  left: 110px; top: calc(100% - 130px); }
+body.touch #stick-base { opacity: .35; }
+body.touch #stick-base.on { opacity: 1; }
+#stick-knob { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #b4ffcf, #3fbf7f); box-shadow: 0 0 18px rgba(125,255,176,.6); }
+.t-btn { position: absolute; pointer-events: auto; touch-action: none; border-radius: 50%; border: 3px solid rgba(255,255,255,.4);
+  background: rgba(20,10,40,.55); color: #fff; display: grid; place-items: center; padding: 0; -webkit-user-select: none; user-select: none;
+  transition: transform .08s, background .08s; }
+.t-btn.down { transform: scale(.9); background: rgba(125,255,176,.35); }
+#t-attack { width: 92px; height: 92px; font-size: 40px; right: calc(28px + env(safe-area-inset-right)); bottom: calc(34px + env(safe-area-inset-bottom)); border-color: #ff4f6d; box-shadow: 0 0 20px rgba(255,79,109,.35); }
+#t-dash { width: 66px; height: 66px; font-size: 28px; right: calc(136px + env(safe-area-inset-right)); bottom: calc(26px + env(safe-area-inset-bottom)); border-color: #6dfcff; box-shadow: 0 0 16px rgba(109,252,255,.35); }
+#t-pause { width: 42px; height: 42px; font-size: 18px; right: calc(16px + env(safe-area-inset-right)); top: 70px; }
+body.touch .hud-bottom { left: 50%; transform: translateX(-50%); bottom: auto; top: 10px; }
+body.touch #dash-ind { display: none; }
+body.touch #mut-list { justify-content: center; max-width: 40vw; }
+body.touch .mut { width: 28px; height: 28px; font-size: 15px; }
+body.touch canvas#game { cursor: default; }
+
+@media (max-height: 500px), (max-width: 600px) {
+  .hud-left { width: 190px; left: 12px; top: 10px; }
+  #form-name { font-size: 18px; margin-bottom: 4px; }
+  .bar { height: 15px; margin-bottom: 5px; }
+  .bar.dna { height: 11px; }
+  .bar span { font-size: 10px; }
+  .br { font-size: 11px; padding: 1px 7px; }
+  .hud-right { top: 10px; right: 14px; }
+  #room-name { font-size: 17px; }
+  #room-sub { font-size: 11px; }
+  .b-title { font-size: 26px; }
+  h2 { font-size: 26px; }
+  .sub { margin-bottom: 10px; font-size: 13px; }
+  #card-row { gap: 10px; flex-wrap: nowrap; }
+  .card { width: 31%; min-height: 0; padding: 12px 10px; border-radius: 14px; }
+  .c-icon { font-size: 34px; margin: 6px 0 4px; }
+  .c-name { font-size: 16px; margin-bottom: 4px; }
+  .c-desc { font-size: 11px; margin-bottom: 6px; }
+  .c-bonus { font-size: 12px; }
+  .c-branch { font-size: 9px; letter-spacing: 1px; }
+  .hint { margin-top: 8px; }
+  .intro { font-size: 14px; }
+  .tag { margin: 2px 0 10px; }
+  .controls { margin: 12px auto; font-size: 12px; }
+  .btn { font-size: 17px; padding: 11px 28px; }
+  #dead-stats { margin: 12px 0 16px; gap: 8px; }
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  #card-row { flex-direction: column; align-items: center; }
+  .card { width: 100%; max-width: 340px; display: grid; grid-template-columns: 60px 1fr; text-align: left; column-gap: 12px; align-items: center; padding: 12px 14px; }
+  .card > * { grid-column: 2; }
+  .card > .c-icon { grid-column: 1; grid-row: 1 / span 4; margin: 0; font-size: 42px; text-align: center; }
+  .card > .c-key { grid-column: auto; }
+  #t-pause { top: 120px; }
 }
