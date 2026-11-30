@@ -40,11 +40,17 @@ const rim = new THREE.DirectionalLight(0xff7ad9, 0.8);
 rim.position.set(-10, 6, -12);
 scene.add(rim);
 
-window.addEventListener('resize', () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
+let camZoom = 1;
+function onResize() {
+  const aspect = window.innerWidth / window.innerHeight;
+  camera.aspect = aspect;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
-});
+  // En pantallas angostas (celular vertical) alejamos la cámara para ver más
+  camZoom = aspect < 1 ? Math.min(1.9, 1 + (1 - aspect) * 1.2) : 1;
+}
+window.addEventListener('resize', onResize);
+onResize();
 
 // ── Estado ──
 const BASE_STATS = {
@@ -73,6 +79,11 @@ const game = {
 // ── Entrada ──
 const keys = {};
 let attackReq = false, dashReq = false, mouseDown = false, usingMouse = false;
+// Táctil
+const isTouch = window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+const stick = { x: 0, y: 0, id: null, ox: 0, oy: 0 };
+let touchAttack = false, lastTouch = 0;
+const fromTouch = () => performance.now() - lastTouch < 1000;
 const mouseNDC = new THREE.Vector2();
 const aimPoint = V3();
 const raycaster = new THREE.Raycaster();
@@ -89,16 +100,62 @@ window.addEventListener('keydown', e => {
 });
 window.addEventListener('keyup', e => { keys[e.code] = false; });
 canvas.addEventListener('mousemove', e => {
+  if (fromTouch()) return;
   mouseNDC.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
   usingMouse = true;
 });
 canvas.addEventListener('mousedown', e => {
-  if (G.state !== 'play') return;
+  if (G.state !== 'play' || fromTouch()) return;
   if (e.button === 0) { attackReq = true; mouseDown = true; usingMouse = true; }
   if (e.button === 2) dashReq = true;
 });
 window.addEventListener('mouseup', e => { if (e.button === 0) mouseDown = false; });
 canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+// ── Controles táctiles: joystick flotante a la izquierda, botones a la derecha ──
+if (isTouch) {
+  document.body.classList.add('touch');
+  const zone = $('stick-zone'), base = $('stick-base'), knob = $('stick-knob');
+  const R = 55;
+  const moveKnob = (x, y) => {
+    let dx = x - stick.ox, dy = y - stick.oy;
+    const d = Math.hypot(dx, dy);
+    if (d > R) { dx *= R / d; dy *= R / d; }
+    knob.style.transform = `translate(${dx}px, ${dy}px)`;
+    stick.x = d > 6 ? dx / R : 0;
+    stick.y = d > 6 ? dy / R : 0;
+  };
+  zone.addEventListener('pointerdown', e => {
+    lastTouch = performance.now();
+    if (stick.id !== null) return;
+    stick.id = e.pointerId;
+    stick.ox = e.clientX; stick.oy = e.clientY;
+    base.style.left = e.clientX + 'px'; base.style.top = e.clientY + 'px';
+    base.classList.add('on');
+    try { zone.setPointerCapture(e.pointerId); } catch (_) {}
+    moveKnob(e.clientX, e.clientY);
+  });
+  zone.addEventListener('pointermove', e => { if (e.pointerId === stick.id) { lastTouch = performance.now(); moveKnob(e.clientX, e.clientY); } });
+  const endStick = e => {
+    if (e.pointerId !== stick.id) return;
+    stick.id = null; stick.x = 0; stick.y = 0;
+    knob.style.transform = '';
+    base.classList.remove('on');
+  };
+  zone.addEventListener('pointerup', endStick);
+  zone.addEventListener('pointercancel', endStick);
+
+  const hold = (el, on, off) => {
+    el.addEventListener('pointerdown', e => { e.preventDefault(); lastTouch = performance.now(); el.classList.add('down'); try { el.setPointerCapture(e.pointerId); } catch (_) {} on(); });
+    const up = () => { el.classList.remove('down'); off && off(); };
+    el.addEventListener('pointerup', up);
+    el.addEventListener('pointercancel', up);
+  };
+  hold($('t-attack'), () => { if (G.state === 'play') { attackReq = true; touchAttack = true; usingMouse = false; } }, () => { touchAttack = false; });
+  hold($('t-dash'), () => { if (G.state === 'play') dashReq = true; });
+  $('t-pause').addEventListener('click', () => togglePause());
+  window.addEventListener('touchstart', () => { lastTouch = performance.now(); }, { passive: true });
+}
 
 // ── Utilidades visuales ──
 const partMats = new Map();
@@ -270,7 +327,18 @@ function aimDir() {
     const d = V3().subVectors(aimPoint, P.pos); d.y = 0;
     if (d.lengthSq() > 0.01) return d.normalize();
   }
-  return creature.fwd(V3());
+  // Sin mouse (celular o teclado): apunta solo al enemigo más cercano
+  const f = creature.fwd(V3());
+  let best = null, bestScore = Infinity;
+  for (const e of G.enemies) {
+    if (!e.alive || e.spawnT < 0.6) continue;
+    const d = V3().subVectors(e.pos, P.pos); d.y = 0;
+    const dist = d.length();
+    if (dist > S.range + creature.s * 0.5 + 2.5) continue;
+    const score = dist - f.dot(d.normalize()) * 1.5; // prefiere los que tienes enfrente
+    if (score < bestScore) { bestScore = score; best = d; }
+  }
+  return best || f;
 }
 
 function damageEnemy(e, base, dir, kb, quiet = false) {
@@ -476,7 +544,16 @@ function togglePause() {
   if (G.state === 'play') { G.state = 'paused'; show('pause'); }
   else if (G.state === 'paused') { G.state = 'play'; hide('pause'); }
 }
+function goFullscreen() {
+  if (!isTouch) return;
+  const el = document.documentElement;
+  const req = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (req && !document.fullscreenElement) {
+    Promise.resolve(req.call(el)).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})).catch(() => {});
+  }
+}
 $('btn-start').addEventListener('click', () => {
+  goFullscreen();
   initAudio();
   hide('start');
   show('hud');
@@ -484,6 +561,7 @@ $('btn-start').addEventListener('click', () => {
   G.state = 'play';
 });
 $('btn-retry').addEventListener('click', () => {
+  goFullscreen();
   initAudio();
   hide('dead');
   newRun();
@@ -517,8 +595,10 @@ function update(dt) {
   if (keys.KeyS || keys.ArrowDown) iz -= 1;
   if (keys.KeyD || keys.ArrowRight) ix += 1;
   if (keys.KeyA || keys.ArrowLeft) ix -= 1;
+  ix += stick.x; iz -= stick.y;
   const dir = V3().addScaledVector(CAM_F, iz).addScaledVector(CAM_R, ix);
-  if (dir.lengthSq() > 0) dir.normalize();
+  if (dir.lengthSq() > 1) dir.normalize();
+  else if (dir.lengthSq() > 0 && stick.id === null) dir.normalize();
   P.moveDir.copy(dir);
 
   P.atkCd -= dt; P.dashCd -= dt; P.invuln -= dt;
@@ -558,7 +638,7 @@ function update(dt) {
   raycaster.ray.intersectPlane(groundPlane, aimPoint);
 
   // Ataque
-  if ((attackReq || mouseDown) && P.atkCd <= 0 && P.dashT <= 0) doAttack();
+  if ((attackReq || mouseDown || touchAttack) && P.atkCd <= 0 && P.dashT <= 0) doAttack();
   attackReq = false;
   if (creature.attackT > 0) creature.attackT -= dt;
 
@@ -704,7 +784,7 @@ function updateCamera(dt) {
   camTarget.lerp(desired, 1 - Math.exp(-dt * 6));
   G.shake = Math.max(0, G.shake - dt * 1.8);
   const sh = G.shake * G.shake * 0.8;
-  camera.position.copy(camTarget).add(CAM_OFF).add(new THREE.Vector3((Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh));
+  camera.position.copy(camTarget).addScaledVector(CAM_OFF, camZoom).add(new THREE.Vector3((Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh));
   camera.lookAt(camTarget);
   sun.position.copy(camTarget).add(new THREE.Vector3(7, 18, 4));
   sun.target.position.copy(camTarget);
