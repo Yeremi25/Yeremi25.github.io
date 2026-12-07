@@ -3,7 +3,7 @@
 > **Para cualquier sesión de Claude que lea esto:** este es el documento maestro del juego. Antes de trabajar, léelo completo. Respeta lo marcado como ✅ **Decidido**. Lo marcado como 💡 **Propuesta** se puede discutir con el autor antes de construirlo. Si se toma una decisión nueva, actualiza este documento (sección 9, registro de cambios).
 
 **Autor y director creativo:** Yeremi
-**Versión del documento:** 1.1 — diciembre 2026
+**Versión del documento:** 1.2 — diciembre 2026
 **Prototipo jugable (web):** carpeta `primordia/` de este repositorio · https://yeremi25.github.io/primordia/
 **Motor del juego final:** Unity (URP) + Blender, en la PC del autor.
 
@@ -306,6 +306,64 @@ Assets/
 
 ---
 
+## 10. Jefes
+
+> Las fichas completas de cada jefe viven en el proyecto Unity (`ArteFuente/Criaturas/<zona>/Jefe_*/FICHA.md`). Aquí solo está el resumen y lo diseñado en sesiones desde el celular.
+
+**Regla de los jefes:** todo ataque se avisa antes. La pelea se gana en las **ventanas de daño**, no a golpes seguidos. El jugador usa el **escenario** y las **habilidades de zonas anteriores**.
+
+### 10.1 Pantano de Commentry: Orthacanthus eléctrico ✅ Decidido (ya en Unity)
+- Tiburón de agua dulce de cuerpo larguísimo, celeste, con silueta luminosa en la superficie.
+- Estados: Acecho, Cargando, Atacando, Descargado, Varado, Tormenta, Final, Comido.
+- Ataques: Anillo eléctrico, Cerco, Embestida, Asalto a la isla. Sus ataques dejan un rastro por el que corre una chispa.
+- Solo la **cabeza** recibe daño, y solo en las ventanas (descargado y varado). Cada golpe lo hace nadar un 5 % más rápido.
+- Recompensa: **Mordida eléctrica** y **Chispazo**.
+- Pendiente: pulir el combate (siguiente tarea en Unity).
+
+### 10.2 Remanso de Lagoa Santa: Toxodon 💡 Propuesta (diseñado en dic 2026)
+Fauna nativa documentada en las cuevas de Lagoa Santa (Lund): *Smilodon populator*, *Arctotherium brasiliense*, *Protocyon*, *Eremotherium*, *Notiomastodon*, *Toxodon*, *Macrauchenia/Xenorhinotherium*, *Glossotherium*, glyptodontes (*Hoplophorus*, *Panochthus*), *Holmesina/Pampatherium*, caballos (*Hippidion*), llamas (*Palaeolama*), capibaras. Descartados por no ser de la zona: Doedicurus (Argentina), Entelodonte, Uintatherium, Elasmotherium.
+
+**Contexto:** el Apex **desvió el río con piedras**: la presa es la primera pista clara de que algo construye. El Toxodon defiende la última agua; no es malvado. La arena es un **cauce seco y lodoso**, con una presa de piedras al fondo, peces muertos y huesos ordenados en montones.
+
+**Mecánica central: guiar la embestida.** Siempre carga contra donde estabas. El jugador esquiva para que termine en algo que lo castigue:
+| Dónde termina la embestida | Resultado |
+|---|---|
+| Lodo hondo | **Atascado** ~4 s (ventana grande) |
+| Roca de la presa | Se estrella y queda **aturdido** ~2.5 s; la roca se rompe |
+| Charco + Chispazo | **Paralizado** ~2 s |
+| Terreno firme vacío | Se recupera rápido, no pasa nada |
+
+**Terreno:**
+- Barro firme: normal. Lodo hondo: **-40 % de velocidad** al jugador y dash a la mitad; también acorta y frena la carga del jefe. Charcos: conducen el Chispazo.
+- Las pezuñas del jefe **remueven** el terreno firme y lo convierten en lodo.
+
+**Reglas:** aviso de ~0.9 s (pata que raspa, cabeza baja, línea en el suelo). Frente dura: los golpes de frente rebotan, solo recibe daño por costados y cola, y todo el cuerpo cuando está atascado o aturdido. Esquivar con dash justo al llegar da cámara lenta y deja la espalda abierta.
+
+**Ataques:** Embestida simple · Triple embestida (cada vez más rápida) · Falsa (frena y barre con la cabeza) · Pisotón (anillos de lodo, se esquivan con dash).
+
+**Fases (el río se seca):**
+1. **Lodazal (100–60 %):** mucho lodo, más lento. Embestida simple y pisotón.
+2. **Se seca (60–30 %):** menos lodo, más rápido. Aparece la triple embestida.
+3. **Cauce seco (30–0 %):** casi todo firme; dependen de las rocas de la presa. Aparece la falsa.
+
+**Final:** el jugador lo coloca entre él y la presa; su última embestida **rompe la presa**, el agua vuelve, los capibaras regresan y el Toxodon se retira.
+**Recompensa:** 🪨 **Embestida pesada** (rompe muros) y camino a la siguiente zona.
+
+**A probar en Unity (valores iniciales, no definitivos):** carga ~11 m/s contra 6.2 del jugador; duración de las ventanas; si 3 fases son demasiadas.
+
+### 10.3 Ideas guardadas para otros jefes 💡
+- **Smilodon populator:** emboscadas desde cuevas y pastos altos; rápido y frágil.
+- **Eremotherium:** perezoso gigante que barre con garras y arranca árboles. Recompensa: garras para trepar.
+- **Notiomastodon:** jefe "montaña", lento, con temblores que avisan; pisotón con onda de choque.
+- **Vampiro gigante (Desmodus draculae):** cueva a oscuras, colonia con reina. Recompensa: ecolocalización. (Falta confirmar que viviera en Lagoa Santa.)
+- Jefe emblemático por zona: el jugador quiere que cada jefe tenga una silueta reconocible (como el Orthacanthus).
+
+### 10.4 Mapa de zonas (según carpetas del proyecto Unity) ⚠️ Por confirmar
+Charca de Fram · Ciénaga de Commentry · Remanso de Lagoa Santa (centro) · Bosque de Luján · Pampa de Santa Cruz · Valle de Doggerland · Tundra de Beringia · Mar bajo tierra de Gogo · Costa de Sahul. Solo Commentry tiene su ficha completa; las demás se deducen de los nombres.
+
+---
+
 ## 9. Registro de cambios
 - **1.1 (dic 2026):** cambio de género a **aventura de acción**. Inicio en la charca con el rayo, vista de olfato y ojos tempranos. Víctimas que describen al Apex como lo imaginan. Revelación final con sombra y rayo. Continente aislado (sin portales ni magia). El Apex llegó de afuera. Habilidades basadas en animales reales. El ornitorrinco como personaje importante. Víctimas prehistóricas sin dinosaurios.
 - **1.0 (nov 2026):** primera versión.
+- **1.2 (dic 2026):** nueva sección 10 (Jefes): resumen del Orthacanthus, diseño del Toxodon del Remanso con su mecánica de embestida guiada y lodo, fauna nativa de Lagoa Santa, ideas de otros jefes y mapa de zonas del proyecto Unity.
