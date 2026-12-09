@@ -287,7 +287,7 @@ Assets/
 | 1 | — | Documento de diseño | ✅ este archivo |
 | 2 | PC | Proyecto Unity "Primordia" (URP) + Claude Code abierto en esa carpeta | Abre y tiene la estructura de carpetas |
 | 3 | PC | **Prueba de estilo:** una escena con niebla, brillo, partículas y bioluminiscencia | El autor dice "esto es Primordia" |
-| 4 | PC + Blender | **La criatura:** lagarto con esqueleto; movimiento, mordida, dash | Controlarlo se siente bien |
+| 4 | PC + Blender | **La criatura:** lagarto con esqueleto; movimiento, mordida, dash. Scripts base ya escritos en `primordia/unity/` (ver `LEEME.md`) | Controlarlo se siente bien |
 | 5 | PC | **El inicio (vertical slice):** la charca, el rayo, la vista de olfato, los ojos, el primer encuentro con el ornitorrinco y la primera víctima | 10–15 minutos jugables con la calidad final |
 | 6+ | PC | Biomas uno por uno: especie víctima, testimonio, habilidad nueva, enemigos. Luego el final | — |
 
@@ -307,5 +307,6 @@ Assets/
 ---
 
 ## 9. Registro de cambios
+- **1.2 (dic 2026):** scripts C# base de la criatura para Unity (`primordia/unity/`): movimiento, mordida, dash, cámara, hit-stop, muñeco de práctica.
 - **1.1 (dic 2026):** cambio de género a **aventura de acción**. Inicio en la charca con el rayo, vista de olfato y ojos tempranos. Víctimas que describen al Apex como lo imaginan. Revelación final con sombra y rayo. Continente aislado (sin portales ni magia). El Apex llegó de afuera. Habilidades basadas en animales reales. El ornitorrinco como personaje importante. Víctimas prehistóricas sin dinosaurios.
 - **1.0 (nov 2026):** primera versión.
